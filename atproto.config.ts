@@ -10,7 +10,8 @@ import type { AtprotoSyncConfig } from '@scottnath/devx/atproto';
  */
 export default {
   siteUrl: 'https://howspotdoing.com',
-  identifier: process.env.ATP_IDENTIFIER ?? 'howspotdoing.com',
+  // CI passes ATP_IDENTIFIER as '' when that secret is unset, so use || not ??.
+  identifier: process.env.ATP_IDENTIFIER || 'howspotdoing.com',
   html: {
     dir: 'dist',
     include: ['locations/*/index.html'],
