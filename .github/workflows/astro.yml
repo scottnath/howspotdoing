@@ -28,6 +28,7 @@ jobs:
           scope: '@scottnath'
 
       - name: Setup Chrome
+        id: setup-chrome
         uses: browser-actions/setup-chrome@v2
         with:
           install-dependencies: true
@@ -36,8 +37,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Puppeteer renders the social cards with the Chrome installed above
+      # rather than downloading its own (npm 11 does not run its postinstall
+      # download reliably in CI).
       - name: Generate social cards and build
         run: npm run build:full
+        env:
+          PUPPETEER_EXECUTABLE_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         timeout-minutes: 10
 
       # Publishes each built state page as a standard.site document and writes
