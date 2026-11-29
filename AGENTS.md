@@ -59,7 +59,7 @@ There is no `summary` field. Do not add one to the schema.
 
 ## Legality score
 
-`calculateLegality()` in `src/content.config.ts`:
+`calculateLegality()` in `src/utils/legality.ts`, applied by the collection transform in `src/content.config.ts`:
 
 ```
 RECREATIONAL yes          → 80   (+10 store, +10 grow)
@@ -73,7 +73,8 @@ every page and every social card, so treat it as a product decision.
 ## Layout
 
 ```
-src/content.config.ts        collection schema, answer/validation unions, score
+src/content.config.ts        collection schema, answer/validation unions
+src/utils/legality.ts        legality score (calculateLegality)
 src/content/locations/       synced data (do not hand-edit)
 src/pages/index.astro        home
 src/pages/locations/         index (comparison table) + [...location] detail route
@@ -84,6 +85,8 @@ src/components/Question.astro  one question: heading, answer, quote, citation
 src/components/Locations.astro comparison table of the six scoring answers
 src/styles/global.css        global styles
 utils/generate-social-cards.ts  Puppeteer social card generator
+utils/atproto-documents.ts   state JSON → .atproto/locations/*.md for the ATProto sync
+atproto.config.ts            ATProto publication + sync config
 docs/gov-quote-exists.json   latest exact-match quote audit snapshot
 ```
 
@@ -103,6 +106,34 @@ and `.github/workflows/release.yml` cuts GitHub releases from `main`.
 Stories live beside components as `*.stories.ts`, use `preview.meta()` /
 `meta.story()`, pass the component without a type cast, and give every story a
 `play` function (`expect` from `storybook/test`).
+
+## AT Protocol
+
+Each state page is also published to the atmosphere as a
+[standard.site](https://standard.site/) `site.standard.document` record under the
+`howspotdoing.com` account (`did:plc:3hlstnlnfz5ejjzpgdcinptg`), using the devx
+sync (`snath-devx atproto sync`).
+
+- `utils/atproto-documents.ts` turns `src/content/locations/*.json` into one
+  Markdown file per state in `.atproto/locations/` (generated, gitignored), via
+  `src/utils/location-document.ts`. Same JSON → same file, so a state is only
+  re-published when its data changes.
+- `atproto.config.ts` configures the publication (name, icon, theme) and maps
+  documents to `/locations/{slug}`.
+- The sync writes `atproto-state.json` (DID + record key per page),
+  `atproto-syndication.json` and `public/.well-known/site.standard.publication`.
+  Location pages read `atproto-state.json` at build time to add their
+  `<link rel="site.standard.document">` tag.
+- Bluesky announcements are off (`crosspost: false` in each generated file); one
+  per state would be 50 posts on the first run.
+
+```bash
+npm run sync:atproto:dry-run   # generate documents, preview the sync
+npm run sync:atproto           # needs ATPROTO_APP_PASSWORD (and ATP_IDENTIFIER, default howspotdoing.com)
+```
+
+In CI, `.github/workflows/astro.yml` runs the sync before the build and commits
+the state files, but only once the `ATPROTO_APP_PASSWORD` secret exists.
 
 ## Commands
 

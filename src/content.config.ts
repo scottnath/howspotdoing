@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { STATES } from './utils/states';
+import { calculateLegality } from './utils/legality';
 
 // Answer can be YES, NO, N/A, MULTIPLE, FUTURE_DATE, MIXED, MULTI-STATE,
 // a date string, empty string, null, or other text
@@ -56,33 +57,6 @@ const answersSchema = z.object({
   MEDICAL_STORE: answerSchema,
   MEDICAL_GROW: answerSchema,
 });
-
-/**
- * Calculates the legality rating of a location based on its answers.
- */
-export const calculateLegality = (
-  answers: z.infer<typeof answersSchema>
-): number => {
-  let rating = 0;
-  if (answers.RECREATIONAL?.toString().toLowerCase() === 'yes') {
-    rating = 80;
-    if (answers.RECREATIONAL_STORE?.toString().toLowerCase() === 'yes') {
-      rating += 10;
-    }
-    if (answers.RECREATIONAL_GROW?.toString().toLowerCase() === 'yes') {
-      rating += 10;
-    }
-  } else if (answers.MEDICAL?.toString().toLowerCase() === 'yes') {
-    rating = 30;
-    if (answers.MEDICAL_STORE?.toString().toLowerCase() === 'yes') {
-      rating += 10;
-    }
-    if (answers.MEDICAL_GROW?.toString().toLowerCase() === 'yes') {
-      rating += 10;
-    }
-  }
-  return rating;
-};
 
 const locationsCollection = defineCollection({
   loader: glob({ pattern: 'hpd-*.json', base: './src/content/locations' }),

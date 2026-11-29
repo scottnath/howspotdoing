@@ -13,6 +13,9 @@ jobs:
       packages: read
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
+    env:
+      ATPROTO_APP_PASSWORD: ${{ secrets.ATPROTO_APP_PASSWORD }}
+      ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
     steps:
       - uses: actions/checkout@v6
 
@@ -32,6 +35,21 @@ jobs:
       - run: npm ci
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Publishes each state page as a standard.site document. Skipped until
+      # the ATPROTO_APP_PASSWORD secret exists.
+      - name: Sync state pages to ATProto
+        if: ${{ env.ATPROTO_APP_PASSWORD != '' }}
+        run: npm run sync:atproto
+
+      - name: Commit ATProto state
+        if: ${{ env.ATPROTO_APP_PASSWORD != '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add atproto-state.json atproto-syndication.json public/.well-known/site.standard.publication 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "🔄 Sync ATProto state [skip ci]"
+          git push
 
       - name: Generate social cards and build
         run: npm run build:full

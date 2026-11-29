@@ -3,6 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import Layout from '@components/Layout.astro';
 import Location from '@components/Location.astro';
 import { slugOf } from '../../utils/states';
+import { documentLinkTag } from '../../utils/atproto';
 
 export async function getStaticPaths() {
   const locations = await getCollection('locations');
@@ -44,6 +45,7 @@ const host = content.data.primaryGovUrl
   : 'official .gov sources';
 const title = `How's Pot Doing in ${name}?`;
 const description = `Cannabis is ${legality}% legal in ${name}. Verified on ${host}.`;
+const atprotoLink = documentLinkTag(slug);
 ---
 
 <Layout
@@ -53,5 +55,6 @@ const description = `Cannabis is ${legality}% legal in ${name}. Verified on ${ho
   socialCardSlug={slug}
   socialCardAlt={`Cannabis is ${legality}% legal in ${name} — How's Pot Doing`}
 >
+  {atprotoLink && <Fragment slot="head" set:html={atprotoLink} />}
   <Location location={content} prev={prev} next={next} />
 </Layout>

@@ -25,3 +25,6 @@ handoff
 
 # storybook
 storybook-static/
+
+# generated atproto documents (npm run atproto:documents)
+.atproto/

@@ -115,6 +115,34 @@ The two public-consumption questions (`RECREATIONAL_PUBLIC`,
 `RECREATIONAL_ONSITE`) are informational and score zero — they describe where you
 may consume, not how legal the state is.
 
+## AT Protocol
+
+Each state page is also published to the atmosphere as a
+[standard.site](https://standard.site/) `site.standard.document` record under the
+`howspotdoing.com` account (`did:plc:3hlstnlnfz5ejjzpgdcinptg`), using the devx
+sync (`snath-devx atproto sync`).
+
+- `utils/atproto-documents.ts` turns `src/content/locations/*.json` into one
+  Markdown file per state in `.atproto/locations/` (generated, gitignored), via
+  `src/utils/location-document.ts`. Same JSON → same file, so a state is only
+  re-published when its data changes.
+- `atproto.config.ts` configures the publication (name, icon, theme) and maps
+  documents to `/locations/{slug}`.
+- The sync writes `atproto-state.json` (DID + record key per page),
+  `atproto-syndication.json` and `public/.well-known/site.standard.publication`.
+  Location pages read `atproto-state.json` at build time to add their
+  `<link rel="site.standard.document">` tag.
+- Bluesky announcements are off (`crosspost: false` in each generated file); one
+  per state would be 50 posts on the first run.
+
+```bash
+npm run sync:atproto:dry-run   # generate documents, preview the sync
+npm run sync:atproto           # needs ATPROTO_APP_PASSWORD (and ATP_IDENTIFIER, default howspotdoing.com)
+```
+
+In CI, `.github/workflows/astro.yml` runs the sync before the build and commits
+the state files, but only once the `ATPROTO_APP_PASSWORD` secret exists.
+
 ## Tests
 
 ```bash
