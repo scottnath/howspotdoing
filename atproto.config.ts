@@ -1,15 +1,24 @@
 import type { AtprotoSyncConfig } from '@scottnath/devx/atproto';
 
 /**
- * Publishes each state page as a standard.site document under the
- * howspotdoing.com account. `npm run sync:atproto` generates the documents
- * (utils/atproto-documents.ts) and runs the devx sync.
+ * Publishes each built state page (dist/locations/{slug}/index.html) as a
+ * standard.site document under the howspotdoing.com account. Run after
+ * `npm run build:full`, before deploy: `npm run sync:atproto`.
+ *
+ * The /locations/united-states/{slug}/ aliases are one level deeper, so the
+ * include pattern leaves them out.
  */
 export default {
   siteUrl: 'https://howspotdoing.com',
   identifier: process.env.ATP_IDENTIFIER ?? 'howspotdoing.com',
-  contentDir: '.atproto/locations',
-  postPathPrefix: '/locations',
+  html: {
+    dir: 'dist',
+    include: ['locations/*/index.html'],
+    contentSelector: 'main',
+    // Prev/next links, the larger duplicate badge, and the marks summary that
+    // the questions below repeat.
+    contentExclude: ['nav.prevnext', '.badge-d', '.marks'],
+  },
   publication: {
     name: "How's Pot Doing?",
     description:
@@ -22,8 +31,4 @@ export default {
       accentForeground: '#ffffff',
     },
   },
-  statePath: 'atproto-state.json',
-  syndicationPath: 'atproto-syndication.json',
-  wellKnownDir: 'public/.well-known',
-  defaultOgPath: 'public/social-cards/site.png',
 } satisfies AtprotoSyncConfig;

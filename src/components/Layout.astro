@@ -37,6 +37,16 @@ export interface Props {
 
   /** Alt text for the social card image. */
   socialCardAlt?: string;
+
+  /**
+   * Marks the page as an article (og:type article + article:* tags). The
+   * ATProto sync publishes pages that have `publishedTime`.
+   */
+  article?: {
+    publishedTime: string;
+    modifiedTime?: string;
+    tags?: string[];
+  };
 }
 
 const {
@@ -48,6 +58,7 @@ const {
   current,
   socialCardSlug,
   socialCardAlt,
+  article,
 } = Astro.props as Props;
 
 // Determine the OG image URL - use social card if slug provided, otherwise default
@@ -69,7 +80,7 @@ const ogImageUrl =
       openGraph={{
         basic: {
           title: ogTitle || title,
-          type: 'website',
+          type: article ? 'article' : 'website',
           image: ogImageUrl,
         },
         image: {
@@ -82,6 +93,11 @@ const ogImageUrl =
         optional: {
           siteName: seoConfig.siteName,
           description: description || seoConfig.description,
+        },
+        article: article && {
+          publishedTime: article.publishedTime,
+          modifiedTime: article.modifiedTime,
+          tags: article.tags,
         },
       }}
       twitter={{
@@ -203,8 +219,6 @@ const ogImageUrl =
         };
       plausible.init();
     </script>
-
-    <slot name="head" />
   </head>
   <body>
     <script is:inline>

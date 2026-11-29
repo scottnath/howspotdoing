@@ -23,9 +23,8 @@
     "cname": "echo \"howspotdoing.com\" >>  ./dist/CNAME",
     "postbuild": "npm run 404file && npm run jekyllfile && npm run cname",
     "check:storybook": "node node_modules/@scottnath/devx/scripts/check-storybook-static.mjs storybook-static",
-    "atproto:documents": "tsx utils/atproto-documents.ts",
-    "sync:atproto": "npm run atproto:documents && snath-devx atproto sync",
-    "sync:atproto:dry-run": "npm run atproto:documents && snath-devx atproto sync --dry-run"
+    "sync:atproto": "snath-devx atproto sync",
+    "sync:atproto:dry-run": "snath-devx atproto sync --dry-run"
   },
   "keywords": [],
   "author": "",
@@ -36,7 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@scottnath/devx": "^2.2.1",
+    "@scottnath/devx": "^2.3.0",
     "@types/d3-geo": "^3.1.1",
     "@types/topojson-client": "^3.1.5",
     "d3-geo": "^3.1.1",
