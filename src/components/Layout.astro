@@ -37,6 +37,16 @@ export interface Props {
 
   /** Alt text for the social card image. */
   socialCardAlt?: string;
+
+  /**
+   * Marks the page as an article (og:type article + article:* tags). The
+   * ATProto sync publishes pages that have `publishedTime`.
+   */
+  article?: {
+    publishedTime: string;
+    modifiedTime?: string;
+    tags?: string[];
+  };
 }
 
 const {
@@ -48,6 +58,7 @@ const {
   current,
   socialCardSlug,
   socialCardAlt,
+  article,
 } = Astro.props as Props;
 
 // Determine the OG image URL - use social card if slug provided, otherwise default
@@ -69,8 +80,8 @@ const ogImageUrl =
       openGraph={{
         basic: {
           title: ogTitle || title,
-          type: 'website',
-          image: ogImageUrl || image?.url,
+          type: article ? 'article' : 'website',
+          image: ogImageUrl,
         },
         image: {
           width: seoConfig.image.width,
@@ -83,12 +94,17 @@ const ogImageUrl =
           siteName: seoConfig.siteName,
           description: description || seoConfig.description,
         },
+        article: article && {
+          publishedTime: article.publishedTime,
+          modifiedTime: article.modifiedTime,
+          tags: article.tags,
+        },
       }}
       twitter={{
         card: seoConfig.twitter.card,
         title: ogTitle || title,
         description: description || seoConfig.description,
-        image: ogImageUrl || image?.url,
+        image: ogImageUrl,
         imageAlt: socialCardSlug
           ? socialCardAlt || `${title} social card`
           : seoConfig.image.alt,

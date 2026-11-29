@@ -52,6 +52,11 @@ const description = `Cannabis is ${legality}% legal in ${name}. Verified on ${ho
   current="locations"
   socialCardSlug={slug}
   socialCardAlt={`Cannabis is ${legality}% legal in ${name} — How's Pot Doing`}
+  article={{
+    publishedTime: content.data.lastUpdateISO,
+    modifiedTime: content.data.lastResearchISO,
+    tags: ['cannabis', name],
+  }}
 >
   <Location location={content} prev={prev} next={next} />
 </Layout>

@@ -10,16 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: read
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
+    env:
+      ATPROTO_APP_PASSWORD: ${{ secrets.ATPROTO_APP_PASSWORD }}
+      ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
     steps:
       - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@scottnath'
 
       - name: Setup Chrome
         uses: browser-actions/setup-chrome@v2
@@ -27,10 +33,19 @@ jobs:
           install-dependencies: true
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate social cards and build
         run: npm run build:full
         timeout-minutes: 10
+
+      # Publishes each built state page as a standard.site document and writes
+      # its link tag into dist/. Skipped until the ATPROTO_APP_PASSWORD secret
+      # exists.
+      - name: Sync state pages to ATProto
+        if: ${{ env.ATPROTO_APP_PASSWORD != '' }}
+        run: npm run sync:atproto
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

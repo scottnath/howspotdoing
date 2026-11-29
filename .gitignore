@@ -22,3 +22,7 @@ pnpm-debug.log*
 .cursor
 handoff
 
+
+# storybook
+storybook-static/
+
