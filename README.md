@@ -27,9 +27,25 @@ and quote rules are documented there:
 
 ## Quick start
 
+Requires Node 26 (`.nvmrc`) and a GitHub token that can read packages, because
+the shared tooling package `@scottnath/devx` is published to GitHub Packages
+(`.npmrc` points the `@scottnath` scope there).
+
 ```bash
 npm install
 npm run dev
+```
+
+## Tooling
+
+Astro, Storybook, semantic-release, the TypeScript checker and the test runner
+all come from [`@scottnath/devx`](https://github.com/scottnath/devx); this repo
+only declares the dependencies it alone uses (map data, Puppeteer, lint/format).
+
+```bash
+npm run typecheck        # astro check
+npm run storybook        # component stories on port 6006
+npm run build-storybook  # static Storybook (then npm run check:storybook)
 ```
 
 ## Build
@@ -102,8 +118,7 @@ may consume, not how legal the state is.
 ## Tests
 
 ```bash
-npm test
-npm run test:coverage
+npm test   # devx test runner with coverage (src/**/*.test.ts)
 ```
 
 ## Lint and format

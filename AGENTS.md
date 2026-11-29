@@ -90,6 +90,20 @@ docs/gov-quote-exists.json   latest exact-match quote audit snapshot
 Location pages are generated twice per state: `/locations/<slug>` and
 `/locations/united-states/<slug>`. Slugs are the filename minus the `hpd-` prefix.
 
+## Tooling
+
+Shared tooling comes from [`@scottnath/devx`](https://github.com/scottnath/devx)
+(GitHub Packages; `.npmrc` maps the `@scottnath` scope). Astro, astro-seo,
+Storybook, semantic-release, tsx, commander and `@atproto/api` install
+transitively from it — do not add them to `package.json` here. This repo
+declares only what it alone uses. Node is 26 (`.nvmrc`). Commits use
+[gitmoji](https://gitmoji.dev); `release.config.mjs` extends the devx preset
+and `.github/workflows/release.yml` cuts GitHub releases from `main`.
+
+Stories live beside components as `*.stories.ts`, use `preview.meta()` /
+`meta.story()`, pass the component without a type cast, and give every story a
+`play` function (`expect` from `storybook/test`).
+
 ## Commands
 
 ```bash
@@ -97,7 +111,10 @@ npm install
 npm run dev          # dev server
 npm run build        # site build
 npm run build:full   # social cards + build (what CI deploys)
-npm test             # node:test runner; no test files exist yet (src/**/*.test.ts)
+npm run typecheck    # astro check
+npm test             # devx node:test runner with coverage (src/**/*.test.ts)
+npm run storybook    # Storybook on port 6006
+npm run build-storybook && npm run check:storybook  # every story pre-renders
 npm run lint
 npm run format
 ```
@@ -107,7 +124,8 @@ npm run format
 synced JSON file fails the build rather than a test.
 
 Deployment: `.github/workflows/astro.yml` runs `build:full` on push to `main` and
-publishes `dist/` to the `gh-pages` branch.
+publishes `dist/` to the `gh-pages` branch. `.github/workflows/ci.yml` runs
+typecheck, tests, the site build and the Storybook build on pull requests.
 
 ## Conventions
 

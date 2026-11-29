@@ -70,7 +70,7 @@ const ogImageUrl =
         basic: {
           title: ogTitle || title,
           type: 'website',
-          image: ogImageUrl || image?.url,
+          image: ogImageUrl,
         },
         image: {
           width: seoConfig.image.width,
@@ -88,7 +88,7 @@ const ogImageUrl =
         card: seoConfig.twitter.card,
         title: ogTitle || title,
         description: description || seoConfig.description,
-        image: ogImageUrl || image?.url,
+        image: ogImageUrl,
         imageAlt: socialCardSlug
           ? socialCardAlt || `${title} social card`
           : seoConfig.image.alt,

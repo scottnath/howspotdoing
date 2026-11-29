@@ -1,21 +1,16 @@
 {
-	"extends": "astro/tsconfigs/base",
-	"compilerOptions": {
-		"target": "ESNext",
-		"module": "ESNext",
-		"moduleResolution": "node",
-		"resolveJsonModule": true,
-		"isolatedModules": true,
-		"types": ["astro/client"],
-		"baseUrl": ".",
-		"allowSyntheticDefaultImports": true,
-		"paths": {
-			"@components/*": ["src/components/*"],
-			"@styles/*": ["src/styles/*"],
-			"@util/*": ["utils/*"],
-			"@img/*": ["src/assets/img/*"],
-			"@svg/*": ["src/assets/svg/*"],
-			"@icon/*": ["src/assets/svg/icon/*"]
-		}
-	}
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@components/*": ["src/components/*"],
+      "@styles/*": ["src/styles/*"],
+      "@util/*": ["utils/*"],
+      "@img/*": ["src/assets/img/*"],
+      "@svg/*": ["src/assets/svg/*"],
+      "@icon/*": ["src/assets/svg/icon/*"]
+    }
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "storybook-static", "handoff"]
 }

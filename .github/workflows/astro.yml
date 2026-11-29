@@ -10,16 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: read
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
     steps:
       - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@scottnath'
 
       - name: Setup Chrome
         uses: browser-actions/setup-chrome@v2
@@ -27,6 +30,8 @@ jobs:
           install-dependencies: true
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate social cards and build
         run: npm run build:full
